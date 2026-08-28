@@ -55,8 +55,8 @@ export function DetallesPerduran() {
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               >
                 <Image
-                  src="https://cdn.shopify.com/s/files/1/0801/5799/9317/files/mix.jpg?v=1775460237"
-                  alt="Artesanía Joyera"
+                  src="/images/home/cristales-bano-oro.jpg"
+                  alt="Cristales y baño de oro — artesanía joyera"
                   fill
                   sizes="(max-width: 768px) 100vw, 60vw"
                   className="object-cover"
