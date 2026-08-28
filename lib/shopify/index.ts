@@ -4,7 +4,7 @@ import {
   ShopifyProduct,
 } from '@/types/shopify';
 import { adaptCollection, adaptPage, adaptProduct } from '@/lib/woocommerce/adapter';
-import { wpFetch } from '@/lib/woocommerce/client';
+import { wpFetchSafe } from '@/lib/woocommerce/client';
 import { WCStoreCategory, WCStoreProduct, WPPage } from '@/lib/woocommerce/types';
 
 export type PredictiveSearchResult = {
@@ -31,22 +31,30 @@ function mapSortKey(sortKey?: string, reverse?: boolean) {
 }
 
 async function getCategoryIdBySlug(slug: string): Promise<number | undefined> {
-  const categories = await wpFetch<WCStoreCategory[]>('/wc/store/v1/products/categories', {
-    searchParams: { per_page: 100 },
-    revalidate: 300,
-    tags: ['categories'],
-  });
+  const categories = await wpFetchSafe<WCStoreCategory[]>(
+    '/wc/store/v1/products/categories',
+    {
+      searchParams: { per_page: 100 },
+      revalidate: 300,
+      tags: ['categories'],
+    },
+    []
+  );
 
   return categories.find((category) => category.slug === slug)?.id;
 }
 
 export async function getCollections(cache?: RequestCache): Promise<ShopifyCollection[]> {
-  const categories = await wpFetch<WCStoreCategory[]>('/wc/store/v1/products/categories', {
-    cache,
-    revalidate: 300,
-    tags: ['categories'],
-    searchParams: { per_page: 100 },
-  });
+  const categories = await wpFetchSafe<WCStoreCategory[]>(
+    '/wc/store/v1/products/categories',
+    {
+      cache,
+      revalidate: 300,
+      tags: ['categories'],
+      searchParams: { per_page: 100 },
+    },
+    []
+  );
 
   return categories
     .filter((category) => (category.count ?? 0) > 0)
@@ -86,12 +94,16 @@ export async function getProducts({
     }
   }
 
-  const products = await wpFetch<WCStoreProduct[]>('/wc/store/v1/products', {
-    cache,
-    revalidate: 60,
-    tags: [...tags, 'products'],
-    searchParams,
-  });
+  const products = await wpFetchSafe<WCStoreProduct[]>(
+    '/wc/store/v1/products',
+    {
+      cache,
+      revalidate: 60,
+      tags: [...tags, 'products'],
+      searchParams,
+    },
+    []
+  );
 
   return {
     products: products.map(adaptProduct),
@@ -103,36 +115,48 @@ export async function getProduct(
   handle: string,
   cache?: RequestCache
 ): Promise<ShopifyProduct | null> {
-  const products = await wpFetch<WCStoreProduct[]>('/wc/store/v1/products', {
-    cache,
-    revalidate: 60,
-    tags: ['products', `product-${handle}`],
-    searchParams: { slug: handle, per_page: 1 },
-  });
+  const products = await wpFetchSafe<WCStoreProduct[]>(
+    '/wc/store/v1/products',
+    {
+      cache,
+      revalidate: 60,
+      tags: ['products', `product-${handle}`],
+      searchParams: { slug: handle, per_page: 1 },
+    },
+    []
+  );
 
   const product = products[0];
   return product ? adaptProduct(product) : null;
 }
 
 export async function getPage(handle: string, cache?: RequestCache): Promise<ShopifyPage | null> {
-  const pages = await wpFetch<WPPage[]>('/wp/v2/pages', {
-    cache,
-    revalidate: 300,
-    tags: ['pages', `page-${handle}`],
-    searchParams: { slug: handle, per_page: 1 },
-  });
+  const pages = await wpFetchSafe<WPPage[]>(
+    '/wp/v2/pages',
+    {
+      cache,
+      revalidate: 300,
+      tags: ['pages', `page-${handle}`],
+      searchParams: { slug: handle, per_page: 1 },
+    },
+    []
+  );
 
   const page = pages[0];
   return page ? adaptPage(page) : null;
 }
 
 export async function getPages(cache?: RequestCache): Promise<ShopifyPage[]> {
-  const pages = await wpFetch<WPPage[]>('/wp/v2/pages', {
-    cache,
-    revalidate: 300,
-    tags: ['pages'],
-    searchParams: { per_page: 100 },
-  });
+  const pages = await wpFetchSafe<WPPage[]>(
+    '/wp/v2/pages',
+    {
+      cache,
+      revalidate: 300,
+      tags: ['pages'],
+      searchParams: { per_page: 100 },
+    },
+    []
+  );
 
   return pages.map(adaptPage);
 }
@@ -146,10 +170,14 @@ export async function getPredictiveSearch(
   }
 
   const [products, collections] = await Promise.all([
-    wpFetch<WCStoreProduct[]>('/wc/store/v1/products', {
-      cache,
-      searchParams: { search: query, per_page: 6 },
-    }),
+    wpFetchSafe<WCStoreProduct[]>(
+      '/wc/store/v1/products',
+      {
+        cache,
+        searchParams: { search: query, per_page: 6 },
+      },
+      []
+    ),
     getCollections(cache),
   ]);
 
