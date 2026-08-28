@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { getProducts, sortProductsByStock } from '@/lib/shopify';
+import { Hero } from '@/components/layout/hero';
 import { DesignIdentity } from '@/components/home/DesignIdentity';
 import { DetallesPerduran } from '@/components/home/DetallesPerduran';
 import { BrandPillars } from '@/components/home/BrandPillars';
@@ -51,6 +52,8 @@ async function FeaturedSelection() {
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center bg-transparent w-full">
+      <Hero />
+
       <DesignIdentity />
 
       <Suspense fallback={<div className="h-[400px] w-full animate-pulse bg-neutral-950" />}>

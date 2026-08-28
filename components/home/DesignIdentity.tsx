@@ -42,7 +42,7 @@ const imageVariants: Variants = {
 
 export function DesignIdentity() {
   return (
-    <section className="w-full bg-transparent overflow-hidden px-4 sm:px-6 lg:px-8 pt-32 md:pt-48 pb-16 md:pb-24">
+    <section className="w-full bg-transparent overflow-hidden px-4 sm:px-6 lg:px-8 pt-16 md:pt-24 pb-16 md:pb-24">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-24 items-center">
           
